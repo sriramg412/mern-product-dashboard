@@ -2,30 +2,39 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
+import { useAuth, useToast } from "../context/contexts";
 
 function Layout({ children }) {
-    const navigate = useNavigate();
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const toast = useToast();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    const handleLogout = () => {
-        navigate("/");
-    };
+  const handleLogout = () => {
+    logout();
+    toast.info("You have been signed out.", "Signed out");
+    navigate("/", { replace: true });
+  };
 
-    const toggleMobileMenu = () => {
-        setIsMobileMenuOpen(!isMobileMenuOpen);
-    };
+  return (
+    <div className="min-h-screen bg-slate-50 flex">
+      <Sidebar
+        isOpen={isMobileMenuOpen}
+        closeMenu={() => setIsMobileMenuOpen(false)}
+        onLogout={handleLogout}
+      />
 
-    return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
-            <Navbar onLogout={handleLogout} toggleMenu={toggleMobileMenu} />
-            <div className="flex flex-1 relative">
-                <Sidebar isOpen={isMobileMenuOpen} closeMenu={() => setIsMobileMenuOpen(false)} />
-                <main className="flex-1 w-full p-4 sm:p-6 lg:p-8">
-                    {children}
-                </main>
-            </div>
-        </div>
-    );
+      <div className="flex-1 flex flex-col min-w-0">
+        <Navbar
+          onLogout={handleLogout}
+          toggleMenu={() => setIsMobileMenuOpen((prev) => !prev)}
+        />
+        <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 animate-fadeIn">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
 }
 
 export default Layout;

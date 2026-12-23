@@ -16,9 +16,12 @@ app.use(
     origin: [
       "https://mern-product-dashboard.vercel.app",
       "http://localhost:5173",
-      /\.vercel\.app$/
+      "http://127.0.0.1:5173",
+      "http://localhost:5174",
+      /\.vercel\.app$/,
     ],
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   })
 );
@@ -27,6 +30,10 @@ app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send("MERN Product Dashboard API is running 🚀");
+});
+
+app.get("/api", (req, res) => {
+  res.json({ status: "ok", message: "MERN Product Dashboard API is running" });
 });
 
 app.use("/api/auth", authRoutes);
